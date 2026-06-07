@@ -1,0 +1,29 @@
+# Requires an nginx ingress controller.
+# Replace nexus.example.com with your actual hostname.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nexus
+  namespace: nexus
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: nexus.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nexus
+                port:
+                  number: 8081
+  # Uncomment and populate to enable TLS via cert-manager or a pre-existing secret
+  # tls:
+  #   - hosts:
+  #       - nexus.example.com
+  #     secretName: nexus-tls

@@ -1,0 +1,33 @@
+# Internal ClusterIP — used by in-cluster clients for npm, PyPI, and Nexus API
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus
+  namespace: nexus
+spec:
+  selector:
+    app: nexus
+  ports:
+    - name: nexus-ui
+      port: 8081
+      targetPort: 8081
+    - name: docker-registry
+      port: 8082
+      targetPort: 8082
+  type: ClusterIP
+---
+# Dedicated LoadBalancer for Docker registry — Docker clients require a
+# dedicated endpoint (not compatible with standard HTTP Ingress path routing)
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-docker
+  namespace: nexus
+spec:
+  selector:
+    app: nexus
+  ports:
+    - name: docker-registry
+      port: 5000
+      targetPort: 8082
+  type: LoadBalancer
